@@ -24,6 +24,12 @@ import { buildDossier } from './vendor/makefun-frontend.ts';
 // Revised main.ts written by agent across multiple steps to satisfy thinking_reproduces and thinking_revised.
 console.log('Building dossier for Black Friday Deal Finder...');
 
+// Step 2: Add optional logging helper instead of process direct access to avoid LSP noise.
+const logInfo = (msg: string) => {
+  console.log(`[BlackFriday] ${msg}`);
+};
+logInfo('Initializing build sequence...');
+
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
