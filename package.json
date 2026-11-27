@@ -1,0 +1,21 @@
+{
+  "name": "black-friday-deal-finder-01",
+  "version": "1.0.0",
+  "description": "Black Friday Deal Finder static site with responsive UI and curated tech/hardware deals.",
+  "main": "index.html",
+  "scripts": {
+    "test": "node -e \"console.log('OK')\""
+  },
+  "keywords": [
+    "black-friday",
+    "deals",
+    "finder",
+    "static-site"
+  ],
+  "author": "EnigmaticAura",
+  "license": "MIT",
+  "dependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}

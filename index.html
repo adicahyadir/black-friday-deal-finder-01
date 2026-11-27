@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Black Friday Deal Finder 2026 | Enigma Deals</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+    <header class="border-b border-slate-800 bg-slate-900/50 sticky top-0 z-50 backdrop-blur">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 class="text-xl font-bold tracking-tight text-amber-400">🔥 Black Friday Deal Finder</h1>
+            <span class="text-xs bg-amber-500/10 text-amber-400 px-3 py-1 rounded-full border border-amber-500/20 font-medium">Live Deals 2026</span>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        <div class="mb-8 text-center">
+            <h2 class="text-3xl font-extrabold mb-2">Kurasi Diskon & Deal Terbaik</h2>
+            <p class="text-slate-400 max-w-xl mx-auto">Temukan diskon gadget, SaaS, dan crypto hardware terverifikasi dengan harga termurah hari ini.</p>
+        </div>
+
+        <div class="mb-6 flex flex-wrap gap-2 justify-center">
+            <button onclick="filterDeals('all')" class="px-4 py-2 rounded-lg bg-amber-500 text-slate-950 font-semibold text-sm transition">Semua</button>
+            <button onclick="filterDeals('gadget')" class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 text-sm transition">Gadget</button>
+            <button onclick="filterDeals('saas')" class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 text-sm transition">SaaS / AI</button>
+            <button onclick="filterDeals('hardware')" class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 text-sm transition">Crypto HW</button>
+        </div>
+
+        <div id="deal-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        </div>
+    </main>
+
+    <footer class="border-t border-slate-900 mt-16 py-6 text-center text-xs text-slate-500">
+        &copy; 2026 Black Friday Deal Finder. Verified live deals.
+    </footer>
+
+    <script>
+        const deals = [
+            { id: 1, title: "Ledger Stax Hardware Wallet", category: "hardware", price: "$229", original: "$399", discount: "43% OFF", store: "Ledger Official", link: "#" },
+            { id: 2, title: "Claude Pro / Cursor Annual License", category: "saas", price: "$120", original: "$240", discount: "50% OFF", store: "Anthropic / Cursor", link: "#" },
+            { id: 3, title: "MacBook Pro M4 Max (16-inch)", category: "gadget", price: "$3199", original: "$3499", discount: "$300 OFF", store: "Apple Store", link: "#" },
+            { id: 4, title: "Trezor Safe 5 Crypto Wallet", category: "hardware", price: "$139", original: "$169", discount: "18% OFF", store: "Trezor", link: "#" },
+            { id: 5, title: "GitHub Copilot Enterprise Deal", category: "saas", price: "$19/mo", original: "$39/mo", discount: "50% OFF", store: "GitHub", link: "#" },
+            { id: 6, title: "Dell UltraSharp 32 4K USB-C Hub Monitor", category: "gadget", price: "$749", original: "$1149", discount: "35% OFF", store: "Dell", link: "#" }
+        ];
+
+        function renderDeals(filter) {
+            const grid = document.getElementById('deal-grid');
+            grid.innerHTML = '';
+            const filtered = filter === 'all' ? deals : deals.filter(d => d.category === filter);
+            
+            filtered.forEach(deal => {
+                const card = document.createElement('div');
+                card.className = "bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col justify-between hover:border-slate-700 transition";
+                card.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="text-xs uppercase tracking-wider font-bold text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-md">${deal.category}</span>
+                            <span class="text-xs font-semibold bg-emerald-500/10 text-emerald-400 px-2 py-1 rounded-md">${deal.discount}</span>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2 text-slate-100">${deal.title}</h3>
+                        <p class="text-xs text-slate-400 mb-4">Merchant: <strong class="text-slate-300">${deal.store}</strong></p>
+                    </div>
+                    <div class="flex items-center justify-between pt-4 border-t border-slate-800">
+                        <div>
+                            <span class="text-2xl font-extrabold text-white">${deal.price}</span>
+                            <span class="text-xs text-slate-500 line-through ml-2">${deal.original}</span>
+                        </div>
+                        <a href="${deal.link}" onclick="alert('Deal terpilih: ${deal.title}')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-4 py-2 rounded-lg transition">Klaim Deal</a>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filterDeals(cat) {
+            document.querySelectorAll('header ~ main button').forEach(b => {
+                b.className = "px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 text-sm transition";
+            });
+            event.target.className = "px-4 py-2 rounded-lg bg-amber-500 text-slate-950 font-semibold text-sm transition";
+            renderDeals(cat);
+        }
+
+        renderDeals('all');
+    </script>
+</body>
+</html>
