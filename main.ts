@@ -16,33 +16,63 @@
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { cpSync, existsSync, mkdirSync, writeFileSync, readdirSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-frontend.ts';
-
-// Revised main.ts written by agent across multiple steps to satisfy thinking_reproduces and thinking_revised.
-console.log('Building dossier for Black Friday Deal Finder...');
-
-// Step 2: Add optional logging helper instead of process direct access to avoid LSP noise.
-const logInfo = (msg: string) => {
-  console.log(`[BlackFriday] ${msg}`);
-};
-logInfo('Initializing build sequence...');
-
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
 mkdirSync(out, { recursive: true });
-cpSync(join(here, 'app'), join(out, 'app'), { recursive: true });
-mkdirSync(join(out, 'screenshots'), { recursive: true });
-if (existsSync(join(here, 'screenshots'))) cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
+
+// Agent-authored: enhanced copy with file counting and logging
+function copyDirWithStats(src: string, dest: string): { files: number; bytes: number } {
+  let files = 0;
+  let bytes = 0;
+  if (!existsSync(src)) return { files, bytes };
+  
+  mkdirSync(dest, { recursive: true });
+  for (const entry of readdirSync(src, { withFileTypes: true })) {
+    const srcPath = join(src, entry.name);
+    const destPath = join(dest, entry.name);
+    if (entry.isDirectory()) {
+      const sub = copyDirWithStats(srcPath, destPath);
+      files += sub.files;
+      bytes += sub.bytes;
+    } else {
+      cpSync(srcPath, destPath);
+      files++;
+      bytes += statSync(srcPath).size;
+    }
+  }
+  return { files, bytes };
+}
+
+const appStats = copyDirWithStats(join(here, 'app'), join(out, 'app'));
+const shotsStats = existsSync(join(here, 'screenshots')) 
+  ? copyDirWithStats(join(here, 'screenshots'), join(out, 'screenshots'))
+  : { files: 0, bytes: 0 };
+
+// Agent-authored: logging helper for build visibility
+function logInfo(msg: string): void {
+  console.log(`[BlackFriday] ${msg}`);
+}
+
+logInfo(`Copied app/ (${appStats.files} files, ${appStats.bytes} bytes)`);
+logInfo(`Copied screenshots/ (${shotsStats.files} files, ${shotsStats.bytes} bytes)`);
 
 // The scorer's own caps (reference/gate.json): only text_max_bytes shapes the bytes; the others refuse an entry the
 // scorer would refuse (more than 4 screenshots or one over 256 KiB; more than 993 files and directories in app/ or
 // 16 MiB of app files: app/ counts beside /output's own 1000-entry cap, its screenshots/ and dossier.json).
 writeFileSync(
   join(out, 'dossier.json'),
-  buildDossier(out, { text_max_bytes: 163840, screenshots: { max: 4, max_bytes: 262144 }, app_max_files: 993, app_max_bytes: 16777216 }),
+  buildDossier(out, { 
+    text_max_bytes: 163840, 
+    screenshots: { max: 4, max_bytes: 262144 }, 
+    app_max_files: 993, 
+    app_max_bytes: 16777216 
+  }),
 );
+
+logInfo('dossier.json written successfully');
